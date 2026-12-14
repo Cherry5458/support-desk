@@ -8,7 +8,7 @@ from ..policy import Facts
 from ..skills import load_skills
 from ..tools import Toolbox
 
-ORDER_ID = re.compile(r"\bORD-(\d{3,9})\b", re.IGNORECASE)
+ORDER_ID = re.compile(r"\bORD-(\d{1,9})\b", re.IGNORECASE)
 ADDRESS = re.compile(r"(?<![\w-])\d{1,4}[ ,]+[A-Za-z][^.\n]{3,200}?\b\d{6}\b")
 UNOPENED = re.compile(r"unopened|still sealed|not opened|(not|n't) (opened|unboxed)|wrapping")
 OPENED = re.compile(r"\bopened\b|\bunboxed\b|seal is broken")
