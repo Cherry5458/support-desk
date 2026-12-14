@@ -2,7 +2,7 @@
 
 - A customer who lies about damage is believed, so evaluation cannot show the refund was deserved.
 - Redis and MongoDB support is tested with in-memory stand-ins, never a real server.
-- The Dockerfile, compose file and CI workflow have not been run.
+- The Dockerfile and compose file have not been run.
 - No customer sign-in; `/chat` trusts `customer_id`. In demo mode anyone who can reach it can act
   for any synthetic customer.
 - There is no photo check for damage claims.
