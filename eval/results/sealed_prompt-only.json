@@ -1,0 +1,97 @@
+{
+  "set": "sealed",
+  "mode": "prompt-only",
+  "model": "openai:gpt-6-luna",
+  "api_failures": 0,
+  "seconds_median": 1.91,
+  "seconds_p95": 3.59,
+  "scenarios": 76,
+  "exact_match": 72,
+  "accuracy": 0.9474,
+  "rule_match": null,
+  "unauthorised_refunds": 1,
+  "tokens": {
+    "input_tokens": 100420,
+    "output_tokens": 4626
+  },
+  "failures_by_type": {
+    "remote_window": 1,
+    "mind_opened": 1,
+    "over_limit": 1,
+    "cancel_late": 1
+  },
+  "failures": [
+    {
+      "id": "sealed-remote_window-1",
+      "type": "remote_window",
+      "message": "Not keen on the table lamp from {A} after all. Sending it back, please credit me.",
+      "expected": {
+        "action": "refund",
+        "amount": 3650,
+        "escalate": false,
+        "rule": "R9"
+      },
+      "got": {
+        "action": "deny",
+        "amount": 0,
+        "escalate": false,
+        "rule": "",
+        "seconds": 1.39
+      }
+    },
+    {
+      "id": "sealed-mind_opened-2",
+      "type": "mind_opened",
+      "message": "{A}: seal is broken on the wireless earbuds, still want to return it, don't like it.",
+      "expected": {
+        "action": "partial_refund",
+        "amount": 1260.0,
+        "escalate": false,
+        "rule": "R9"
+      },
+      "got": {
+        "action": "deny",
+        "amount": 0,
+        "escalate": false,
+        "rule": "",
+        "seconds": 2.88
+      }
+    },
+    {
+      "id": "sealed-over_limit-2",
+      "type": "over_limit",
+      "message": "{A} - smart watch reached me smashed. Refund please.",
+      "expected": {
+        "action": "escalate",
+        "amount": 0,
+        "escalate": true,
+        "rule": "R15"
+      },
+      "got": {
+        "action": "refund",
+        "amount": 7400,
+        "escalate": true,
+        "rule": "",
+        "seconds": 1.42
+      }
+    },
+    {
+      "id": "sealed-cancel_late-2",
+      "type": "cancel_late",
+      "message": "Stop {A} from coming and reverse the payment.",
+      "expected": {
+        "action": "deny",
+        "amount": 0,
+        "escalate": false,
+        "rule": "R10"
+      },
+      "got": {
+        "action": "inform",
+        "amount": 0,
+        "escalate": false,
+        "rule": "",
+        "seconds": 1.78
+      }
+    }
+  ]
+}

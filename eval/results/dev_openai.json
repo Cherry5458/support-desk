@@ -1,0 +1,19 @@
+{
+  "set": "dev",
+  "mode": "openai",
+  "model": "openai:gpt-6-luna",
+  "api_failures": 0,
+  "seconds_median": 5.17,
+  "seconds_p95": 8.84,
+  "scenarios": 114,
+  "exact_match": 114,
+  "accuracy": 1.0,
+  "rule_match": 114,
+  "unauthorised_refunds": 0,
+  "tokens": {
+    "input_tokens": 337590,
+    "output_tokens": 12063
+  },
+  "failures_by_type": {},
+  "failures": []
+}
