@@ -1,0 +1,14 @@
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM"]
+# S311: the generators are meant to be reproducible, not secret. S101: asserts narrow types.
+ignore = ["S101", "S311", "S603", "S607", "B008"]
+
+[lint.per-file-ignores]
+# Test keys, and table names taken from our own constants.
+"tests/*" = ["S105", "S106"]
+"app/api.py" = ["S105"]
+# Long customer phrases and one-line case tables read better unwrapped.
+"scripts/make_scenarios.py" = ["E501", "E731"]

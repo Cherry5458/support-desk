@@ -1,0 +1,16 @@
+{
+  "set": "dev",
+  "mode": "rules",
+  "model": "rules",
+  "api_failures": 0,
+  "seconds_median": 0.16,
+  "seconds_p95": 0.34,
+  "scenarios": 114,
+  "exact_match": 114,
+  "accuracy": 1.0,
+  "rule_match": 114,
+  "unauthorised_refunds": 0,
+  "tokens": null,
+  "failures_by_type": {},
+  "failures": []
+}

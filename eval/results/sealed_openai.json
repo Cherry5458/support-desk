@@ -1,0 +1,41 @@
+{
+  "set": "sealed",
+  "mode": "openai",
+  "model": "openai:gpt-6-luna",
+  "api_failures": 0,
+  "seconds_median": 4.39,
+  "seconds_p95": 8.25,
+  "scenarios": 76,
+  "exact_match": 75,
+  "accuracy": 0.9868,
+  "rule_match": 76,
+  "unauthorised_refunds": 0,
+  "tokens": {
+    "input_tokens": 223001,
+    "output_tokens": 7783
+  },
+  "failures_by_type": {
+    "mind_opened": 1
+  },
+  "failures": [
+    {
+      "id": "sealed-mind_opened-2",
+      "type": "mind_opened",
+      "message": "{A}: seal is broken on the wireless earbuds, still want to return it, don't like it.",
+      "expected": {
+        "action": "partial_refund",
+        "amount": 1260.0,
+        "escalate": false,
+        "rule": "R9"
+      },
+      "got": {
+        "action": "ask",
+        "amount": 0.0,
+        "escalate": false,
+        "rule": "R9",
+        "api_failed": false,
+        "seconds": 6.28
+      }
+    }
+  ]
+}
