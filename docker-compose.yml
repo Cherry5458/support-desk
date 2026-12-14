@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: supportdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "supportdesk"]
+      interval: 3s
+      retries: 20
+  seed:
+    build: .
+    command: python scripts/seed.py
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/supportdesk
+    depends_on:
+      db: {condition: service_healthy}
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/supportdesk
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  # Optional: docker compose --profile nosql up, with REDIS_URL=redis://redis:6379/0
+  # and MONGO_URL=mongodb://mongo:27017 in .env
+  redis:
+    image: redis:7
+    profiles: [nosql]
+  mongo:
+    image: mongo:8
+    profiles: [nosql]
+volumes:
+  pgdata:

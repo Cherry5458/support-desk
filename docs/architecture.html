@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support desk architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      margin-bottom: 2rem;
+    }
+    
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      background: #22d3ee;
+      border-radius: 50%;
+      
+    }
+    
+    
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-left: 1.75rem;
+    }
+    
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+    
+    svg {
+      width: 100%;
+      min-width: 900px;
+      display: block;
+    }
+    
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    
+    .card h2 {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .card ul {
+      list-style: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+    
+    .card li {
+      margin-bottom: 0.375rem;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .toolbar-toggle {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toolbar-toggle:hover { color: #94a3b8; background: rgba(30, 41, 59, 0.5); }
+    .toolbar-actions {
+      display: none;
+      gap: 0.5rem;
+    }
+    .toolbar.expanded .toolbar-actions { display: flex; }
+    .toolbar-actions button {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.375rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toolbar-actions button:hover {
+      background: rgba(51, 65, 85, 0.8);
+      color: white;
+      border-color: #94a3b8;
+    }
+
+    @media print {
+      body { background: #020617; padding: 1rem; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="report-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Support desk architecture</h1>
+        <div class="toolbar">
+          <div class="toolbar-actions">
+            <button onclick="copyAsImage(this)">📋 Copy</button>
+            <button onclick="downloadPNG(this)">🖼️ PNG</button>
+            <button onclick="downloadPDF(this)">📄 PDF</button>
+          </div>
+          <button class="toolbar-toggle" onclick="this.parentElement.classList.toggle('expanded')" title="Export options" aria-label="Export options">⋯</button>
+        </div>
+      </div>
+      <p class="subtitle">One customer turn, steps 1 to 6</p>
+    </div>
+
+    <!-- Main Diagram -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 695">
+<defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto-start-reverse"><polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/></marker><marker id="facts" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto-start-reverse"><polygon points="0 0, 6 2.5, 0 5" fill="#fb7185"/></marker><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<rect x="195" y="62" width="250" height="422" rx="12" fill="none" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/><text x="209" y="82" fill="#fb7185" font-size="10" font-weight="600" text-anchor="start">Model: reads, cannot write</text>
+<rect x="555" y="62" width="430" height="422" rx="12" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="8,4"/><text x="569" y="82" fill="#34d399" font-size="10" font-weight="600" text-anchor="start">Code: one database transaction</text>
+<path d="M90 260 V328" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M160 350 H180 V130 H228" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M330 160 V218" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)" marker-start="url(#arrowhead)"/>
+<path d="M230 148 H212 V375 H228" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M800 135 H752" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M660 170 V238" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M750 262 H798" fill="none" stroke="#fb7185" stroke-width="1.5" marker-end="url(#facts)"/>
+<path d="M800 288 H752" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M750 330 H775 V390 H798" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M950 390 H970 V40 H90 V198" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M330 420 V538" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<path d="M660 350 V538" fill="none" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+<path d="M90 400 V538" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)" stroke-dasharray="4,4"/>
+<path d="M430 130 H568" fill="none" stroke="#fb7185" stroke-width="4" marker-end="url(#facts)"/>
+<rect x="20" y="200" width="140" height="60" rx="6" fill="#0f172a"/><rect x="20" y="200" width="140" height="60" rx="6" fill="rgba(8,51,68,0.4)" stroke="#22d3ee" stroke-width="1.5"/><text x="90.0" y="228.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Customer</text><text x="90.0" y="244.0" fill="#94a3b8" font-size="9" text-anchor="middle">chat screen + receipt</text>
+<rect x="20" y="330" width="140" height="70" rx="6" fill="#0f172a"/><rect x="20" y="330" width="140" height="70" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/><text x="90.0" y="356.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">FastAPI</text><text x="90.0" y="372.0" fill="#94a3b8" font-size="9" text-anchor="middle">validation, API key</text><text x="90.0" y="385.0" fill="#94a3b8" font-size="9" text-anchor="middle">rate limit, session</text>
+<rect x="230" y="100" width="200" height="60" rx="6" fill="#0f172a"/><rect x="230" y="100" width="200" height="60" rx="6" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1.5"/><text x="330.0" y="128.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">GPT-6 Luna</text><text x="330.0" y="144.0" fill="#94a3b8" font-size="9" text-anchor="middle">OpenAI Responses API</text>
+<rect x="230" y="220" width="200" height="60" rx="6" fill="#0f172a"/><rect x="230" y="220" width="200" height="60" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/><text x="330.0" y="248.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">10 skill files</text><text x="330.0" y="264.0" fill="#94a3b8" font-size="9" text-anchor="middle">instructions, tools, replies</text>
+<rect x="230" y="330" width="200" height="90" rx="6" fill="#0f172a"/><rect x="230" y="330" width="200" height="90" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/><text x="330.0" y="359.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Read tools</text><text x="330.0" y="375.0" fill="#94a3b8" font-size="9" text-anchor="middle">find_orders, get_order</text><text x="330.0" y="388.0" fill="#94a3b8" font-size="9" text-anchor="middle">get_shipment_status</text><text x="330.0" y="401.0" fill="#94a3b8" font-size="9" text-anchor="middle">own records only</text>
+<rect x="570" y="100" width="180" height="70" rx="6" fill="#0f172a"/><rect x="570" y="100" width="180" height="70" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/><text x="660.0" y="126.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Policy engine</text><text x="660.0" y="142.0" fill="#94a3b8" font-size="9" text-anchor="middle">20 rules, pure function</text><text x="660.0" y="155.0" fill="#94a3b8" font-size="9" text-anchor="middle">windows, limits, ownership</text>
+<rect x="800" y="100" width="150" height="70" rx="6" fill="#0f172a"/><rect x="800" y="100" width="150" height="70" rx="6" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1.5"/><text x="875.0" y="126.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Policy files</text><text x="875.0" y="142.0" fill="#94a3b8" font-size="9" text-anchor="middle">policy.md</text><text x="875.0" y="155.0" fill="#94a3b8" font-size="9" text-anchor="middle">policy.yaml</text>
+<rect x="570" y="240" width="180" height="110" rx="6" fill="#0f172a"/><rect x="570" y="240" width="180" height="110" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/><text x="660.0" y="272.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Guarded writes</text><text x="660.0" y="288.0" fill="#94a3b8" font-size="9" text-anchor="middle">issue_refund</text><text x="660.0" y="301.0" fill="#94a3b8" font-size="9" text-anchor="middle">create_replacement</text><text x="660.0" y="314.0" fill="#94a3b8" font-size="9" text-anchor="middle">update_address</text><text x="660.0" y="327.0" fill="#94a3b8" font-size="9" text-anchor="middle">escalate_to_human</text>
+<rect x="800" y="240" width="150" height="60" rx="6" fill="#0f172a"/><rect x="800" y="240" width="150" height="60" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/><text x="875.0" y="268.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Staff queue</text><text x="875.0" y="284.0" fill="#94a3b8" font-size="9" text-anchor="middle">over limit, legal, abuse</text>
+<rect x="800" y="360" width="150" height="60" rx="6" fill="#0f172a"/><rect x="800" y="360" width="150" height="60" rx="6" fill="rgba(8,51,68,0.4)" stroke="#22d3ee" stroke-width="1.5"/><text x="875.0" y="388.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Reply</text><text x="875.0" y="404.0" fill="#94a3b8" font-size="9" text-anchor="middle">skill file template</text>
+<rect x="195" y="540" width="790" height="100" rx="6" fill="#0f172a"/><rect x="195" y="540" width="790" height="100" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/><text x="590.0" y="595.0" fill="white" font-size="12" font-weight="600" text-anchor="middle"></text>
+<text x="590" y="560" fill="white" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL: row lock, unique refund key, refunds never exceed payment</text>
+<rect x="210" y="572" width="180" height="56" rx="6" fill="#0f172a"/><rect x="210" y="572" width="180" height="56" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/><text x="300.0" y="598.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Store</text><text x="300.0" y="614.0" fill="#94a3b8" font-size="9" text-anchor="middle">50k customers, 200k orders</text>
+<rect x="402" y="572" width="180" height="56" rx="6" fill="#0f172a"/><rect x="402" y="572" width="180" height="56" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/><text x="492.0" y="598.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Given back</text><text x="492.0" y="614.0" fill="#94a3b8" font-size="9" text-anchor="middle">refunds, replacements</text>
+<rect x="594" y="572" width="180" height="56" rx="6" fill="#0f172a"/><rect x="594" y="572" width="180" height="56" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/><text x="684.0" y="598.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Audit log</text><text x="684.0" y="614.0" fill="#94a3b8" font-size="9" text-anchor="middle">partitioned by month</text>
+<rect x="786" y="572" width="184" height="56" rx="6" fill="#0f172a"/><rect x="786" y="572" width="184" height="56" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/><text x="878.0" y="598.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Sessions</text><text x="878.0" y="614.0" fill="#94a3b8" font-size="9" text-anchor="middle">24 h expiry</text>
+<rect x="20" y="540" width="140" height="100" rx="6" fill="#0f172a"/><rect x="20" y="540" width="140" height="100" rx="6" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/><text x="90.0" y="574.0" fill="white" font-size="12" font-weight="600" text-anchor="middle">Optional</text><text x="90.0" y="590.0" fill="#94a3b8" font-size="9" text-anchor="middle">Redis: sessions</text><text x="90.0" y="603.0" fill="#94a3b8" font-size="9" text-anchor="middle">MongoDB: transcripts</text><text x="90.0" y="616.0" fill="#94a3b8" font-size="9" text-anchor="middle">off by default</text>
+<text x="98" y="298" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">1 POST /chat</text>
+<text x="190" y="108" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="end">2 messages</text>
+<text x="98" y="470" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">if configured</text>
+<text x="338" y="193" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">load_skill</text>
+<text x="218" y="308" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">calls</text>
+<text x="500" y="116" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">3 Facts only</text>
+<text x="500" y="150" fill="#fb7185" font-size="9" font-weight="400" text-anchor="middle">no action,</text>
+<text x="500" y="162" fill="#fb7185" font-size="9" font-weight="400" text-anchor="middle">no amount</text>
+<text x="670" y="201" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">4 decision</text>
+<text x="670" y="214" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">action, amount, rule</text>
+<text x="776" y="255" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="middle">hold</text>
+<text x="776" y="300" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="middle">approve</text>
+<text x="500" y="33" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="middle">6 reply with rule and tool calls</text>
+<text x="340" y="505" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">reads</text>
+<text x="670" y="505" fill="#a78bfa" font-size="10" font-weight="600" text-anchor="start">5 action and log commit together</text>
+<rect x="195" y="668" width="14" height="10" rx="2" fill="rgba(8,51,68,0.4)" stroke="#22d3ee"/><text x="215" y="677" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">Customer facing</text>
+<rect x="320" y="668" width="14" height="10" rx="2" fill="rgba(6,78,59,0.4)" stroke="#34d399"/><text x="340" y="677" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">Our code</text>
+<rect x="420" y="668" width="14" height="10" rx="2" fill="rgba(30,41,59,0.5)" stroke="#94a3b8"/><text x="440" y="677" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">External or files</text>
+<rect x="550" y="668" width="14" height="10" rx="2" fill="rgba(76,29,149,0.4)" stroke="#a78bfa"/><text x="570" y="677" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">Data</text>
+<rect x="625" y="668" width="14" height="10" rx="2" fill="rgba(136,19,55,0.4)" stroke="#fb7185"/><text x="645" y="677" fill="#94a3b8" font-size="9" font-weight="400" text-anchor="start">Human review and trust boundary</text>
+      </svg>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="cards">
+      <div class="card"><div class="card-header"><div class="card-dot rose"></div>
+        <h2>Why it is safe</h2></div><ul>
+        <li>• The model has no write tool</li>
+        <li>• Code computes every amount</li>
+        <li>• Above ₹5,000 a person decides (₹10,000 gold)</li></ul></div>
+      <div class="card"><div class="card-header"><div class="card-dot amber"></div>
+        <h2>Sealed set, 76 cases</h2></div><ul>
+        <li>• This design: 75 correct, 0 unauthorised refunds</li>
+        <li>• Model alone: 66 and 72, 1 unauthorised each run</li>
+        <li>• Attacks that got money: 0 of 12</li></ul></div>
+      <div class="card"><div class="card-header"><div class="card-dot violet"></div>
+        <h2>Limits</h2></div><ul>
+        <li>• A customer who lies about damage is believed</li>
+        <li>• No customer sign-in yet</li>
+        <li>• Redis and MongoDB untried on real servers</li></ul></div>
+    </div>
+
+    <!-- Footer -->
+    <p class="footer">Support desk. The model reads the request and code decides the money. Drawn from the code in app/.</p>
+  </div>
+
+  <script>
+    async function copyAsImage(btn) {
+      const orig = btn.textContent;
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        btn.textContent = '✓ Copied!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPNG(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ ...';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const link = document.createElement('a');
+        link.download = 'diagram.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = '✓ Done!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPDF(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ ...';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('diagram.pdf');
+        btn.textContent = '✓ Done!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  </script>
+</body>
+</html>
