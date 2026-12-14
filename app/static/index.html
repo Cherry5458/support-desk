@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support desk</title>
+  <meta name="description" content="A support agent that shows the rule behind every refund.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230f2019' d='M3 1h10v14l-2-1.5L9 15l-2-1.5L5 15l-2-1.5z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#composer-input">Skip to message box</a>
+  <header class="top">
+    <h1>Support desk</h1>
+    <p>The model reads the request. The policy decides the money.</p>
+    <p class="version" id="version"></p>
+  </header>
+
+  <main class="desk">
+    <nav class="cases" aria-labelledby="cases-title">
+      <h2 id="cases-title">Try a case</h2>
+      <ol id="case-list"></ol>
+      <button type="button" class="quiet" id="reset">Reset sample data</button>
+    </nav>
+
+    <section class="talk" aria-labelledby="talk-title">
+      <h2 id="talk-title">Conversation</h2>
+      <p class="who" id="who">Pick a case to load a sample customer.</p>
+      <ol class="thread" id="thread" aria-live="polite"></ol>
+      <form id="composer">
+        <label for="composer-input">Customer message</label>
+        <textarea id="composer-input" rows="3" maxlength="2000" required disabled></textarea>
+        <div class="send-row">
+          <span id="error" role="alert"></span>
+          <button type="submit" id="send" disabled>Send</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="receipt" aria-labelledby="receipt-title">
+      <h2 id="receipt-title">Receipt</h2>
+      <div class="slip" id="slip" aria-live="polite">
+        <p class="empty">Nothing decided yet. Send a message to see what the agent looked up and which rule it applied.</p>
+      </div>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
