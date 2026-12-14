@@ -1,0 +1,21 @@
+version: "1.0"
+rules: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20]
+
+return_window_days:        # R3
+  electronics: 7
+  apparel: 30
+  home: 15
+  books: 10
+  grocery: 2
+  personal_care: 7
+tier_extension_days: {standard: 0, silver: 3, gold: 7}   # R4
+remote_extension_days: 5                                 # R5
+no_extension_categories: [grocery]
+non_returnable_categories: [grocery, personal_care]      # R6, change of mind only
+restocking_fee: {categories: [electronics], percent: 10, exempt_tiers: [gold]}  # R9
+late_delivery: {shipping_refund_after_days: 3, full_refund_after_days: 7}       # R12
+auto_refund_limit: {standard: 5000, silver: 5000, gold: 10000}                  # R15
+repeat_refunds: {count: 3, within_days: 90}                                     # R16
+seasonal: []
+# Example of a seasonal rule:
+#  - {name: festival, from: 2026-10-15, to: 2026-11-15, categories: [apparel], window_days: 15}
