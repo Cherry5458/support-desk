@@ -123,6 +123,13 @@ are in [query plans](docs/query_plans.md).
 The audit log is partitioned by month. [Partitioning](docs/partitioning.md) explains why and what
 it costs.
 
+## Who built what
+
+I am the only member of this team: Charitha. I chose the track, the model and the features, and
+I reviewed the results. Claude Code and I generated the code, policy, scenarios and documents
+together, and [AI usage](AI_USAGE.md) lists where the agent was wrong. All commits are from my
+account.
+
 ## Limits
 
 - A customer who lies about damage is believed, since there is no photo check.
@@ -136,4 +143,5 @@ The full list is in [limitations](docs/limitations.md).
 
 [Architecture](docs/architecture.md) · [Data model](docs/data_model.md) · [API](docs/api.md) ·
 [Evaluation](docs/evaluation.md) · [Runbook](docs/runbook.md) ·
-[Limitations](docs/limitations.md) · [Data](DATA.md) · [AI usage](AI_USAGE.md)
+[Limitations](docs/limitations.md) · [Data](DATA.md) · [AI usage](AI_USAGE.md) ·
+[Project guide (PDF)](docs/Support-desk-project-guide.pdf)
